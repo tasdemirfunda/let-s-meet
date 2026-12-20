@@ -1,0 +1,72 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { collection, doc, onSnapshot, setDoc } from 'firebase/firestore'
+import { db } from '../firebase'
+import { getPid } from '../utils'
+import MyAvailability from './MyAvailability'
+import Results from './Results'
+import FinalCard from './FinalCard'
+
+const pid = getPid()
+
+export default function EventPage({ id, ev }) {
+  const [tab, setTab] = useState('mine')
+  const [avail, setAvail] = useState({})
+  const [selected, setSelected] = useState(new Set())
+  const [name, setName] = useState(localStorage.getItem('name') || '')
+  const [status, setStatus] = useState('')
+  const initialized = useRef(false)
+
+  // Bu etkinliğin tüm müsaitliklerini canlı dinle
+  useEffect(() => {
+    initialized.current = false
+    const stop = onSnapshot(collection(db, 'events', id, 'avail'), (snap) => {
+      const next = {}
+      snap.docs.forEach((d) => (next[d.id] = d.data()))
+      setAvail(next)
+      // İlk açılışta kendi eski seçimlerimizi geri yükle
+      if (!initialized.current) {
+        initialized.current = true
+        if (next[pid]) {
+          setSelected(new Set(next[pid].slots || []))
+          if (next[pid].name) setName((n) => n || next[pid].name)
+        }
+      }
+    })
+    return stop
+  }, [id])
+
+  useEffect(() => localStorage.setItem('name', name), [name])
+
+  const save = useCallback(
+    async (set) => {
+      if (!name.trim()) return setStatus('Kaydetmek için önce adını yaz.')
+      try {
+        await setDoc(doc(db, 'events', id, 'avail', pid), { name: name.trim(), slots: [...set] })
+        setStatus('Kaydedildi')
+      } catch {
+        setStatus('Kaydedilemedi.')
+      }
+    },
+    [id, name]
+  )
+
+  return (
+    <>
+      <a href="#" className="back">← Tüm etkinlikler</a>
+      <h1>{ev.title}</h1>
+      {ev.desc && <p>{ev.desc}</p>}
+      {ev.place && <p className="muted">Yer: {ev.place}</p>}
+      {ev.final && <FinalCard id={id} ev={ev} />}
+      <div className="tabs">
+        <button className={tab === 'mine' ? 'primary' : ''} onClick={() => setTab('mine')}>Müsaitliğim</button>
+        <button className={tab === 'all' ? 'primary' : ''} onClick={() => setTab('all')}>Ortak sonuç</button>
+      </div>
+      {tab === 'mine' ? (
+        <MyAvailability ev={ev} name={name} setName={setName} selected={selected}
+          setSelected={setSelected} onCommit={save} status={status} />
+      ) : (
+        <Results id={id} ev={ev} avail={avail} />
+      )}
+    </>
+  )
+}

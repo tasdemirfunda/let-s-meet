@@ -1,40 +1,35 @@
 # Buluşalım
 
-React + Vite + Firebase (Firestore) ile arkadaş grubu ortak zaman bulucu.
+Arkadaş grubunun ortak boş zamanını bulmak için küçük bir web uygulaması. React, Vite ve Firebase (Firestore) ile yazıldı.
 
-## 1. Firebase kurulumu (bir kere)
-1. https://console.firebase.google.com adresinde yeni proje aç.
-2. Build > Firestore Database > Create database (production mode, yakın bir bölge).
-3. Firestore > Rules sekmesine `firestore.rules` dosyasının içeriğini yapıştırıp Publish et.
-4. Proje ayarları > Genel > "</>" ile web uygulaması ekle. Çıkan `firebaseConfig` değerlerini `src/firebase.js` içine yapıştır.
+## Nasıl çalışır?
 
-## 2. Çalıştırma
-```
+1. Bir etkinlik oluşturulur.
+2. Herkes adını yazar ve müsait olduğu saatleri tablo üzerinde boyar.
+3. Isı haritası en uygun zamanları gösterir.
+4. Etkinlik kesinleşince takvime eklemek için `.ics` dosyası indirilebilir.
+
+## Yerelde çalıştırma
+
+Node.js 18 veya 20 ve üzeri gerekir.
+
+```bash
 npm install
 npm run dev
 ```
+
 Tarayıcıda http://localhost:5173 adresini aç.
 
-## 3. GitHub'a atma
-```
-git init
-git add .
-git commit -m "ilk sürüm"
-git branch -M main
-git remote add origin https://github.com/KULLANICI/bulusalim.git
-git push -u origin main
-```
-
-## 4. Canlıya alma (Netlify ya da Vercel)
-GitHub reposunu bağla. Build komutu: `npm run build`, çıktı klasörü: `dist`.
-Yayına alınca Firebase konsolunda Authentication > Settings > Authorized domains kısmına alan adını eklemene gerek yok
-(Auth kullanmıyoruz), Firestore kuralları yeterli.
-
 ## Klasör yapısı
-- `src/App.jsx`: etkinlikleri dinler, hangi sayfanın açılacağını seçer
-- `src/components/Home.jsx`, `EventForm.jsx`: ana sayfa ve etkinlik oluşturma
-- `src/components/EventPage.jsx`: bir etkinliğin sayfası (sekmeler, kayıt)
-- `src/components/MyAvailability.jsx`: boyayarak müsaitlik seçme
-- `src/components/Results.jsx`: ısı haritası ve en uygun zamanlar
-- `src/components/Grid.jsx`: gün x saat tablosu
-- `src/components/FinalCard.jsx`: kesinleşen etkinlik ve .ics indirme
+
+| Dosya | Görevi |
+| --- | --- |
+| `src/App.jsx` | Etkinlikleri dinler, hangi sayfanın açılacağını seçer |
+| `src/components/Home.jsx` | Ana sayfa |
+| `src/components/EventForm.jsx` | Etkinlik oluşturma |
+| `src/components/EventPage.jsx` | Etkinlik sayfası (sekmeler, kayıt) |
+| `src/components/MyAvailability.jsx` | Boyayarak müsaitlik seçme |
+| `src/components/Results.jsx` | Isı haritası ve en uygun zamanlar |
+| `src/components/Grid.jsx` | Gün x saat tablosu |
+| `src/components/FinalCard.jsx` | Kesinleşen etkinlik ve `.ics` indirme |
+| `firestore.rules` | Veritabanı erişim kuralları |

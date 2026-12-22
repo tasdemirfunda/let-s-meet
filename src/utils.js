@@ -41,3 +41,11 @@ export function downloadText(filename, text) {
   a.click()
   URL.revokeObjectURL(url)
 }
+
+// Her isme (ya da kimliğe) sabit bir renk ver: avatar ve etkinlik şeritleri için
+const COLORS = ['#6c4cff', '#e6397a', '#e5680f', '#0f9d7f', '#1f7ae0', '#a437d6', '#c2410c', '#0e7490']
+export function colorFor(text) {
+  let h = 0
+  for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return COLORS[h % COLORS.length]
+}

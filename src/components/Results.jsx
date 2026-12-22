@@ -3,6 +3,7 @@ import { doc, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import Grid from './Grid'
 import { dayLabel, pad } from '../utils'
+import Avatar from './Avatar'
 
 export default function Results({ id, ev, avail }) {
   const [dur, setDur] = useState(2)
@@ -64,7 +65,7 @@ export default function Results({ id, ev, avail }) {
         <div key={w.d + w.s} className="slot">
           <div>
             <strong>{dayLabel(w.d)}, {pad(w.s)}:00–{pad(w.s + dur)}:00</strong>
-            <div className="muted">{w.names.join(', ')}</div>
+            <div className="people">{w.names.map((n, i) => <Avatar key={i} name={n} size={22} />)}<span className="muted">{w.names.join(', ')}</span></div>
           </div>
           <span className="badge">{w.names.length}/{total}</span>
           <button className="primary" onClick={() => finalize(w)}>Seç</button>

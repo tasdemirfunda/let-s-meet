@@ -1,15 +1,14 @@
 import EventForm from './EventForm'
-import { dayLabel, pad } from '../utils'
+import { colorFor, dayLabel, pad } from '../utils'
 
 export default function Home({ events }) {
   const ids = Object.keys(events).sort((a, b) => events[b].created - events[a].created)
   return (
     <>
-      <h1>Buluşalım</h1>
-      <p className="muted">
-        Etkinlik oluştur, linki arkadaşlarına gönder. Herkes müsait olduğu saatleri
-        boyasın, ortak zamanı sayfa bulsun.
-      </p>
+      <header className="hero">
+        <h1>Buluşalım</h1>
+        <p>Etkinlik oluştur, linki gruba at. Herkes müsait saatlerini boyasın, ortak zamanı biz bulalım.</p>
+      </header>
       <EventForm />
       <section className="card">
         <h2>Etkinlikler</h2>
@@ -17,7 +16,7 @@ export default function Home({ events }) {
         {ids.map((id) => {
           const e = events[id]
           return (
-            <a key={id} className="ev" href={'#' + id}>
+            <a key={id} className="ev" href={'#' + id} style={{ borderLeftColor: colorFor(id) }}>
               <div>
                 <strong>{e.title}</strong>
                 <div className="muted">
@@ -26,7 +25,7 @@ export default function Home({ events }) {
                     : `${dayLabel(e.dates[0])} – ${dayLabel(e.dates[e.dates.length - 1])}`}
                 </div>
               </div>
-              <span>›</span>
+              {e.final ? <span className="badge done">Kesinleşti</span> : <span className="badge">Planlanıyor</span>}
             </a>
           )
         })}
